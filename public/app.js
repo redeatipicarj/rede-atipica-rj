@@ -66,8 +66,10 @@ let listings = [];
 let reviewsByListing = {};
 let medReports = [];
 let donations = [];
+let stories = [];
+const TIPOS_HISTORIA = { fato: "Um fato que vivemos", conquista: "Uma conquista", barreira: "Uma barreira que vencemos" };
 const CATEGORIAS_DOACAO = { brinquedos: "Brinquedos", roupas: "Roupas", livros: "Livros", materiais_sensoriais: "Materiais sensoriais", equipamentos: "Equipamentos", outros: "Outros" };
-let state = { busca: "", categoria: "", bairro: "", especialidade: "", indicarEspecialidade: "", detalheId: null, nota: 0, medBusca: "", doaBusca: "", doaTipo: "", doaCategoria: "" };
+let state = { busca: "", categoria: "", bairro: "", especialidade: "", indicarEspecialidade: "", detalheId: null, nota: 0, medBusca: "", doaBusca: "", doaTipo: "", doaCategoria: "", hisBusca: "", hisTipo: "" };
 
 // ---------- dados ----------
 async function carregar() {
@@ -86,8 +88,10 @@ async function carregar() {
     medReports = msnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
     const dsnap = await getDocs(query(collection(db, "donations"), where("status", "==", "approved")));
     donations = dsnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
+    const hsnap = await getDocs(query(collection(db, "stories"), where("status", "==", "approved")));
+    stories = hsnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
   }
-  montarBairros(); montarChips(); montarIndicarChips(); renderizarDireitos(); renderizarMedicacao(); renderizarDoacoes(); renderizar();
+  montarBairros(); montarChips(); montarIndicarChips(); renderizarDireitos(); renderizarMedicacao(); renderizarDoacoes(); renderizarHistorias(); renderizar();
 }
 
 function media(id) {
@@ -224,6 +228,24 @@ function renderizarDoacoes() {
   document.getElementById("vazio-doacoes").hidden = lista.length > 0;
 }
 
+// ---------- histórias ----------
+function renderizarHistorias() {
+  const q = (state.hisBusca || "").trim().toLowerCase();
+  const lista = stories.filter(s =>
+    (!state.hisTipo || s.kind === state.hisTipo) &&
+    (!q || [s.story, s.authorName].join(" ").toLowerCase().includes(q)));
+  document.getElementById("contador-historias").textContent = `Histórias aprovadas: ${stories.length} · Todas passaram por curadoria.`;
+  const box = document.getElementById("lista-historias"); box.innerHTML = "";
+  lista.forEach(s => {
+    const card = document.createElement("article"); card.className = "cartao"; card.style.cursor = "default";
+    card.innerHTML = `<p class="meta">${esc(TIPOS_HISTORIA[s.kind] || s.kind)}</p>
+      <p>${esc(s.story)}</p>
+      <p class="meta">História de ${esc(s.authorName || "Família")}</p>`;
+    box.appendChild(card);
+  });
+  document.getElementById("vazio-historias").hidden = lista.length > 0;
+}
+
 // ---------- detalhe + avaliação ----------
 function abrirDetalhe(id) {
   state.detalheId = id; state.nota = 0;
@@ -309,6 +331,8 @@ document.getElementById("busca-medicacao").oninput = e => { state.medBusca = e.t
 document.getElementById("busca-doacoes").oninput = e => { state.doaBusca = e.target.value; renderizarDoacoes(); };
 document.getElementById("filtro-doacao-tipo").onchange = e => { state.doaTipo = e.target.value; renderizarDoacoes(); };
 document.getElementById("filtro-doacao-categoria").onchange = e => { state.doaCategoria = e.target.value; renderizarDoacoes(); };
+document.getElementById("busca-historias").oninput = e => { state.hisBusca = e.target.value; renderizarHistorias(); };
+document.getElementById("filtro-historia-tipo").onchange = e => { state.hisTipo = e.target.value; renderizarHistorias(); };
 
 document.getElementById("form-medicacao").onsubmit = async e => {
   e.preventDefault();
@@ -335,6 +359,18 @@ document.getElementById("form-doacao").onsubmit = async e => {
   }
   document.getElementById("doacao-sucesso").hidden = false; e.target.reset();
   document.querySelector('#form-doacao [name="city"]').value = "Rio de Janeiro";
+};
+document.getElementById("form-historia").onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const historia = { kind: fd.get("kind"), story: (fd.get("story") || "").toString().slice(0, 1000), authorName: (fd.get("authorName") || "").toString().slice(0, 80), status: "pending", createdAt: new Date().toISOString() };
+  if (DEMO) {
+    const pend = JSON.parse(localStorage.getItem("redeatipica-pending-historias") || "[]");
+    pend.push(historia); localStorage.setItem("redeatipica-pending-historias", JSON.stringify(pend));
+  } else {
+    await addDoc(collection(db, "stories"), { ...historia, createdAt: serverTimestamp() });
+  }
+  document.getElementById("historia-sucesso").hidden = false; e.target.reset();
 };
 
 document.getElementById("form-indicar").onsubmit = async e => {
@@ -379,3 +415,4 @@ document.getElementById("form-profissional").onsubmit = async e => {
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 carregar().catch(err => { console.error(err); document.getElementById("lista").innerHTML = "<p>Não foi possível carregar o guia. Verifique a conexão e recarregue a página.</p>"; });
+
