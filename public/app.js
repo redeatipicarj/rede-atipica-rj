@@ -72,6 +72,13 @@ const CATEGORIAS_DOACAO = { brinquedos: "Brinquedos", roupas: "Roupas", livros: 
 let state = { busca: "", categoria: "", bairro: "", especialidade: "", indicarEspecialidade: "", detalheId: null, nota: 0, medBusca: "", doaBusca: "", doaTipo: "", doaCategoria: "", hisBusca: "", hisTipo: "" };
 
 // ---------- dados ----------
+async function lerAprovados(nome) {
+  try {
+    const s = await getDocs(query(collection(db, nome), where("status", "==", "approved")));
+    return s.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
+  } catch (e) { console.error("Falha ao ler " + nome, e); return []; }
+}
+
 async function carregar() {
   if (DEMO) {
     const r = await fetch("data/listings.json");
@@ -81,15 +88,11 @@ async function carregar() {
   } else {
     const snap = await getDocs(query(collection(db, "listings"), where("status", "==", "approved")));
     listings = snap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() })).sort((a, b) => a.id - b.id);
-    const rsnap = await getDocs(query(collection(db, "reviews"), where("status", "==", "approved")));
     reviewsByListing = {};
-    rsnap.docs.forEach(doc => { const r = doc.data(); (reviewsByListing[r.listingId] ||= []).push(r); });
-    const msnap = await getDocs(query(collection(db, "medication_reports"), where("status", "==", "approved")));
-    medReports = msnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
-    const dsnap = await getDocs(query(collection(db, "donations"), where("status", "==", "approved")));
-    donations = dsnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
-    const hsnap = await getDocs(query(collection(db, "stories"), where("status", "==", "approved")));
-    stories = hsnap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
+    (await lerAprovados("reviews")).forEach(r => { (reviewsByListing[r.listingId] ||= []).push(r); });
+    medReports = await lerAprovados("medication_reports");
+    donations = await lerAprovados("donations");
+    stories = await lerAprovados("stories");
   }
   montarBairros(); montarChips(); montarIndicarChips(); renderizarDireitos(); renderizarMedicacao(); renderizarDoacoes(); renderizarHistorias(); renderizar();
 }
