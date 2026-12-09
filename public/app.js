@@ -14,7 +14,7 @@ const atendimentoTexto = l => [ATENDIMENTO[l.atendimento] || "", l.planosSaude ?
 const ESPECIALIDADES = [
   ["psicologia", "Psicologia"], ["fonoaudiologia", "Fonoaudiologia"], ["neuropediatria", "Neuropediatria"],
   ["psicopedagogia", "Psicopedagogia"], ["nutricao", "Nutrição"], ["psicomotricidade", "Psicomotricidade"],
-  ["terapia_ocupacional", "Terapia ocupacional"], ["aba", "ABA"], ["pediatria", "Pediatria"],
+  ["terapia_ocupacional", "Terapia ocupacional"], ["aba", "ABA"], ["assistente_terapeutico", "Assistente Terapêutico"], ["pediatria", "Pediatria"],
   ["otorrino", "Otorrino"], ["dentista", "Dentista/Odontopediatria"], ["oftalmologia", "Oftalmologia"],
 ];
 const ESP_LABEL = Object.fromEntries(ESPECIALIDADES);
