@@ -137,7 +137,6 @@ function filtrados() {
 function renderizar() {
   document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("selecionado", c.dataset.valor === state.especialidade));
   const lista = filtrados();
-  document.getElementById("contador").textContent = `Exibindo ${lista.length} de ${listings.length} lugares · ${listings.length} indicações ativas no RJ · Avaliações da comunidade: ${Object.values(reviewsByListing).flat().length} (só contam as feitas aqui, após curadoria)`;
   const ctx = document.getElementById("contextual");
   if (state.especialidade) {
     const label = ESP_LABEL[state.especialidade];
