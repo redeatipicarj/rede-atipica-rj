@@ -313,7 +313,7 @@ function abrirIndicar(esp) {
   if (esp) {
     selo.hidden = false;
     selo.innerHTML = `Indicando para: <strong>${esc(ESP_LABEL[esp])}</strong> <button type="button" class="linklike" id="trocar-esp">Trocar especialidade</button>`;
-    document.getElementById("indicar-categoria").value = ["psicologia", "fonoaudiologia", "neuropediatria", "psicopedagogia", "nutricao", "psicomotricidade", "terapia_ocupacional", "aba", "pediatria", "otorrino", "dentista", "oftalmologia"].includes(esp) ? "terapeutas" : "clinicas";
+    document.getElementById("indicar-categoria").value = ["psicologia", "fonoaudiologia", "neuropediatria", "psicopedagogia", "nutricao", "psicomotricidade", "terapia_ocupacional", "aba", "assistente_terapeutico", "pediatria", "otorrino", "dentista", "oftalmologia"].includes(esp) ? "terapeutas" : "clinicas";
     document.querySelectorAll("#indicar-chips .chip").forEach(c => c.classList.toggle("selecionado", c.dataset.valor === esp));
     document.getElementById("trocar-esp").onclick = () => { state.indicarEspecialidade = ""; selo.hidden = true; document.querySelectorAll("#indicar-chips .chip").forEach(c => c.classList.remove("selecionado")); };
   } else { selo.hidden = true; }
