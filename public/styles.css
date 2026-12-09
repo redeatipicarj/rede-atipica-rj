@@ -37,7 +37,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .vazio{background:#fff;border:1px dashed #999;border-radius:10px;padding:16px}
 .chamada-direitos{background:#ffd60a;border-radius:12px;padding:16px;margin:20px 0}
 .chamada-suave{background:#fff;border:1px solid #ddd;border-left:4px solid #ffd60a;border-radius:12px;padding:16px;margin:20px 0}
-.chamada-suave h2{color:#1d3557;font-size:1.15rem;margin:0 0 8px}
+.chamada-suave h2{color:#1d3557;font-size:1.05rem;margin:0 0 8px}
 .direitos{display:grid;gap:12px}
 .direito{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px}
 .direito summary{cursor:pointer;font-weight:700;font-size:1.05rem}
@@ -60,5 +60,5 @@ fieldset{border:1px solid #bbb;border-radius:8px}
 footer{background:#1d3557;color:#fff;padding:20px 16px;margin-top:24px;font-size:.9rem}
 footer a{color:#ffe08a}
 .modo{opacity:.8}
-@media (max-width:600px){.topo h1{font-size:1.4rem}.abas{position:static}}
+@media (max-width:600px){.topo h1{font-size:1.4rem}.abas{position:static;flex-wrap:nowrap;overflow-x:auto}.aba{flex:0 0 auto}.busca{flex-direction:column}.busca input,.busca select{width:100%}#chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:0 0 auto;font-size:.85rem;padding:5px 10px}}
 
