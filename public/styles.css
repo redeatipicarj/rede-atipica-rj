@@ -36,6 +36,7 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .sem-avaliacao{color:#777;font-style:italic}
 .vazio{background:#fff;border:1px dashed #999;border-radius:10px;padding:16px}
 .chamada-direitos{background:#ffd60a;border-radius:12px;padding:16px;margin:20px 0}
+.faixinha{background:#fff;border:1px solid #ddd;border-left:4px solid #ffd60a;border-radius:8px;padding:8px 12px;margin:12px 0;font-size:.92rem}
 .chamada-suave{background:#fff;border:1px solid #ddd;border-left:4px solid #ffd60a;border-radius:12px;padding:16px;margin:20px 0}
 .chamada-suave h2{color:#1d3557;font-size:1.05rem;margin:0 0 8px}
 .direitos{display:grid;gap:12px}
