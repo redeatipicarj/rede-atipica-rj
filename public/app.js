@@ -247,24 +247,25 @@ function renderizarHistorias() {
 }
 
 // ---------- detalhe + avaliação ----------
+function mapsUrl(l) { return l.googleMapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([l.name, l.address, l.neighborhood, l.city].filter(Boolean).join(" ")); }
 function abrirDetalhe(id) {
   state.detalheId = id; state.nota = 0;
   const l = listings.find(x => x.id === id); if (!l) return;
   mostrarAba(null);
   document.getElementById("detalhe").hidden = false;
   const m = media(id); const rs = reviewsByListing[id] || [];
-  const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}` : "";
+  const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}?text=${encodeURIComponent("Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.")}` : "";
   document.getElementById("detalhe-conteudo").innerHTML = `
     <h2>${esc(l.name)}</h2>
     <p class="meta">${esc(CATEGORIAS[l.category] || l.category)} · ${esc(l.neighborhood || "")} · ${esc(l.city || "")}</p>
     ${atendimentoTexto(l) ? `<p>🏥 <strong>Atendimento:</strong> ${esc(atendimentoTexto(l))}</p>` : ""}
     <p>${esc(l.description || "")}</p>
-    <p>${esc(l.address || "")}</p>
+    ${l.address ? `<p>📍 <a href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">${esc(l.address)}</a></p>` : ""}
     <p>${(l.specialties || []).map(s => `<span class="etiqueta">${esc(ESP_LABEL[s] || s)}</span>`).join("")}</p>
     <div class="acoes">
       ${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       ${l.phone ? `<a href="tel:${esc(l.phone)}">Ligar</a>` : ""}
-      ${l.googleMapsUrl ? `<a href="${esc(l.googleMapsUrl)}" target="_blank" rel="noopener">Ver no Google Maps ↗</a>` : ""}
+      <a href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">Ver no Google Maps ↗</a>
       ${l.website ? `<a href="${esc(l.website)}" target="_blank" rel="noopener">Site oficial ↗</a>` : ""}
     </div>
     <p>${m ? `★ ${m.toFixed(1)} · ${rs.length} avaliação(ões) da comunidade` : `<span class="sem-avaliacao">Sem avaliações ainda</span>`} — a nota que vale é a das avaliações feitas aqui na plataforma. Para ver as avaliações do Google, use o link do Google Maps.</p>
