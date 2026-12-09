@@ -1,0 +1,1 @@
+{"dependencies":{"firebase":"^10.12.2","firebase-admin":"^12.6.0"},"description":"Pacote pronto para publicar da Rede Atípica RJ no Firebase (plano Spark gratuito).","name":"rede-atipica-rj-public","private":true,"scripts":{"deploy":"firebase deploy","seed":"node scripts/seed.mjs","serve":"npx --yes firebase-tools@latest serve --only hosting"},"type":"module","version":"1.0.0"}

@@ -1,0 +1,1 @@
+{"fieldOverrides":[],"indexes":[{"collectionGroup":"listings","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"id","order":"ASCENDING"}],"queryScope":"COLLECTION"},{"collectionGroup":"reviews","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"listingId","order":"ASCENDING"}],"queryScope":"COLLECTION"}]}

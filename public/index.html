@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede Atípica RJ — Guia para famílias atípicas no RJ</title>
+<meta name="description" content="Guia colaborativo para famílias atípicas no Rio de Janeiro: clínicas, escolas inclusivas, terapeutas, medicação, lazer, direitos e serviços. Avaliações feitas por famílias, com curadoria.">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+</head>
+<body>
+<header class="topo">
+  <h1>🌟 Rede Atípica RJ</h1>
+  <p class="sub">Guia para famílias atípicas no RJ: clínicas, escolas, medicação, lazer e direitos.</p>
+  <p class="contato">Dúvidas, correções ou pedido de remoção: <a href="mailto:familiaatipicarj@gmail.com">familiaatipicarj@gmail.com</a> · Instagram: <a href="https://instagram.com/redeatipicarj" target="_blank" rel="noopener">@redeatipicarj</a></p>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Seções do guia">
+  <button class="aba ativa" data-aba="guia" role="tab" aria-selected="true">Saúde e Terapias</button>
+  <button class="aba" data-aba="medicacao" role="tab" aria-selected="false">Medicação</button>
+  <button class="aba" data-aba="doacoes" role="tab" aria-selected="false">Doações</button>
+  <button class="aba" data-aba="direitos" role="tab" aria-selected="false">Orientações sobre direitos</button>
+  <button class="aba" data-aba="indicar" role="tab" aria-selected="false">Indicar</button>
+  <button class="aba" data-aba="profissionais" role="tab" aria-selected="false">Para profissionais</button>
+  <button class="aba" data-aba="sugestoes" role="tab" aria-selected="false">Sugestões</button>
+</nav>
+
+<main>
+  <!-- GUIA -->
+  <section id="aba-guia" class="painel ativo">
+    <div class="busca">
+      <input id="busca" type="search" placeholder="Buscar por nome, bairro ou palavra-chave…" aria-label="Buscar no guia">
+      <select id="filtro-categoria" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        <option value="clinicas">Clínicas</option>
+        <option value="escolas">Escolas inclusivas</option>
+        <option value="terapeutas">Terapeutas</option>
+        <option value="medicacao">Medicação</option>
+        <option value="lazer">Lazer</option>
+        <option value="direitos">Direitos</option>
+        <option value="servicos">Serviços</option>
+      </select>
+      <select id="filtro-bairro" aria-label="Filtrar por bairro"><option value="">Todos os bairros</option></select>
+    </div>
+
+    <div class="especialidades" aria-label="Especialidades de saúde e terapias">
+      <p class="rotulo">Saúde e Terapias — escolha uma especialidade:</p>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <div id="contextual" class="contextual" hidden></div>
+
+    <p id="contador" class="contador"></p>
+    <div id="lista" class="lista"></div>
+    <p id="vazio" class="vazio" hidden></p>
+
+    <div class="chamada-direitos">
+      <h2>Conhece seus direitos?</h2>
+      <p>Vale Social RJ, BPC/LOAS, Mediador Escolar &amp; PEI, Isenção de IPVA, IPI e ICMS, Terapias Ilimitadas pelo Plano de Saúde e CIPTEA RJ &amp; Cordão de Girassol — com base legal, passo a passo, documentos e link oficial.</p>
+      <button class="btn amarelo" data-ir="direitos">Ver o passo a passo sobre direitos →</button>
+    </div>
+  </section>
+
+  <!-- MEDICAÇÃO -->
+  <section id="aba-medicacao" class="painel">
+    <h2>Medicação</h2>
+    <p>🔒 Não pedimos nenhum dado pessoal da criança — nem nome, foto, idade, escola ou diagnóstico.</p>
+    <p class="aviso">⚠️ <strong>Isto não é orientação médica.</strong> Os relatos abaixo são experiências de famílias, não recomendações. Nunca comece, pare ou troque um medicamento por conta de um relato. Reação forte é urgência: procure atendimento imediato e avise o médico ou farmacêutico.</p>
+    <div class="contextual">
+      <h3>Observou uma reação? Anote assim</h3>
+      <ol>
+        <li>Anote o que mudou e quando começou.</li>
+        <li>Anote o que a criança comeu, dormiu e fez naquele dia.</li>
+        <li>Leve a anotação, a caixa/bula e a lista de tudo que ela usa na consulta.</li>
+        <li>Reação forte (falta de ar, inchaço, vômito repetido, desmaio) é urgência: procure atendimento imediato e depois avise o médico ou farmacêutico, que orienta como notificar a reação suspeita nos canais oficiais.</li>
+      </ol>
+    </div>
+    <p class="curadoria">🔎 <strong>Cada relato passa por curadoria antes de ser publicado.</strong> Envie só informações que você conferiu. Não inclua nome, foto, idade, escola ou diagnóstico de nenhuma criança.</p>
+    <div class="busca">
+      <input id="busca-medicacao" type="search" placeholder="Buscar por lugar, bairro ou palavra-chave…" aria-label="Buscar relatos de medicação">
+    </div>
+    <p id="contador-medicacao" class="contador"></p>
+    <div id="lista-medicacao" class="lista"></div>
+    <p id="vazio-medicacao" class="vazio" hidden>Nenhum relato aprovado ainda. Seja a primeira família a relatar onde conseguiu um medicamento e como foi a experiência.</p>
+
+    <h3>Enviar um relato de medicação</h3>
+    <form id="form-medicacao">
+      <label>Onde você comprou ou pegou o medicamento? * <input name="placeName" required maxlength="140" placeholder="Ex.: Farmácia Popular, UBS, farmácia do bairro…"></label>
+      <label>Como conseguiu? *
+        <select name="acquisitionType" required>
+          <option value="compra">Comprei</option>
+          <option value="gratuito">Peguei gratuito</option>
+        </select>
+      </label>
+      <label>Preço que pagou <input name="priceText" maxlength="80" placeholder="Ex.: R$ 120,00 — deixe em branco se foi gratuito"></label>
+      <label>Bairro <input name="neighborhood" maxlength="80"></label>
+      <label>Cidade <input name="city" maxlength="80" value="Rio de Janeiro"></label>
+      <label>Como foi a experiência no lugar? <textarea name="placeExperience" maxlength="800" rows="3" placeholder="Atendimento, se tinha em estoque, se precisou de receita…"></textarea></label>
+      <label>Para que é o medicamento? <textarea name="medicinePurpose" maxlength="300" rows="2" placeholder="Para que ele foi prescrito, em linhas gerais."></textarea></label>
+      <label>Experiência com o uso do medicamento — efeitos observados <textarea name="useExperience" maxlength="800" rows="3" placeholder="O que você observou com o uso, sem informar dose."></textarea></label>
+      <label>Reação observada e como foi conduzida com o médico/farmacêutico <textarea name="reactionExperience" maxlength="800" rows="3" placeholder="O que aconteceu e o que o médico ou farmacêutico orientou."></textarea></label>
+      <label>Seu primeiro nome ou apelido * <input name="authorName" required maxlength="80" placeholder="Ex.: Ana"></label>
+      <p class="aviso">Não informe a dose do medicamento e não junte nome do remédio + dose + idade da criança. Este relato não é orientação médica.</p>
+      <button class="btn" type="submit">Enviar relato</button>
+      <p class="sucesso" id="medicacao-sucesso" hidden>Obrigado! Seu relato foi enviado e passará por curadoria antes de aparecer na aba Medicação.</p>
+    </form>
+  </section>
+
+  <!-- DOAÇÕES -->
+  <section id="aba-doacoes" class="painel">
+    <h2>Doações</h2>
+    <p>Doações gratuitas entre famílias: brinquedos, roupas, livros, materiais sensoriais e equipamentos, em bom estado. Tudo é gratuito e passa por curadoria antes de aparecer.</p>
+    <p class="curadoria">🔎 <strong>Cada anúncio passa por curadoria antes de ser publicado.</strong> Não inclua nome, foto, idade, escola ou diagnóstico de nenhuma criança.</p>
+    <div class="busca">
+      <input id="busca-doacoes" type="search" placeholder="Buscar por item ou bairro…" aria-label="Buscar doações">
+      <select id="filtro-doacao-tipo" aria-label="Filtrar por tipo de anúncio">
+        <option value="">Ofertas e buscas</option>
+        <option value="oferta">Ofertas (estou doando)</option>
+        <option value="busca">Buscas (estou procurando)</option>
+      </select>
+      <select id="filtro-doacao-categoria" aria-label="Filtrar por categoria de item">
+        <option value="">Todas as categorias</option>
+        <option value="brinquedos">Brinquedos</option>
+        <option value="roupas">Roupas</option>
+        <option value="livros">Livros</option>
+        <option value="materiais_sensoriais">Materiais sensoriais</option>
+        <option value="equipamentos">Equipamentos</option>
+        <option value="outros">Outros</option>
+      </select>
+    </div>
+    <p id="contador-doacoes" class="contador"></p>
+    <div id="lista-doacoes" class="lista"></div>
+    <p id="vazio-doacoes" class="vazio" hidden>Nenhum anúncio aprovado ainda. Seja a primeira família a doar ou a procurar um item.</p>
+
+    <h3>Anunciar uma doação ou uma busca</h3>
+    <form id="form-doacao">
+      <label>Você está… *
+        <select name="kind" required>
+          <option value="oferta">Doando um item</option>
+          <option value="busca">Procurando um item</option>
+        </select>
+      </label>
+      <label>Categoria do item *
+        <select name="itemCategory" required>
+          <option value="brinquedos">Brinquedos</option>
+          <option value="roupas">Roupas</option>
+          <option value="livros">Livros</option>
+          <option value="materiais_sensoriais">Materiais sensoriais</option>
+          <option value="equipamentos">Equipamentos</option>
+          <option value="outros">Outros</option>
+        </select>
+      </label>
+      <label>Título do anúncio * <input name="title" required maxlength="120" placeholder="Ex.: Kit de brinquedos sensoriais"></label>
+      <label>Descrição <textarea name="description" maxlength="600" rows="3" placeholder="Descreva o item, o estado de conservação e, se for busca, o que você procura."></textarea></label>
+      <label>Estado do item <input name="conditionText" maxlength="120" placeholder="Ex.: em bom estado, pouco usado"></label>
+      <label>Bairro <input name="neighborhood" maxlength="80"></label>
+      <label>Cidade <input name="city" maxlength="80" value="Rio de Janeiro"></label>
+      <label>Seu nome * <input name="contactName" required maxlength="80" placeholder="Ex.: Ana"></label>
+      <label>WhatsApp (só números) <input name="whatsapp" maxlength="30" placeholder="Ex.: 21999999999"></label>
+      <p class="curadoria">Tudo aqui é gratuito: nenhum item pode ser vendido. Combine a entrega em local público e seguro.</p>
+      <button class="btn" type="submit">Enviar anúncio</button>
+      <p class="sucesso" id="doacao-sucesso" hidden>Obrigado! Seu anúncio foi enviado e passará por curadoria antes de aparecer na aba Doações.</p>
+    </form>
+  </section>
+
+  <!-- DIREITOS -->
+  <section id="aba-direitos" class="painel">
+    <h2>Orientações sobre direitos</h2>
+    <p class="aviso">Conteúdo informativo, não é consultoria jurídica, médica ou escolar. Regras, valores e prazos mudam — confira sempre no portal oficial indicado em cada cartão e, se tiver negativa, procure um advogado. As avaliações da comunidade não substituem orientação profissional.</p>
+    <div id="direitos" class="direitos"></div>
+    <p class="negativa">Teve uma negativa? <button class="linklike" data-ir-direitos>Ver advogados no guia</button></p>
+  </section>
+
+  <!-- INDICAR -->
+  <section id="aba-indicar" class="painel">
+    <h2>Indicar um lugar</h2>
+    <p class="curadoria">🔎 <strong>Cada avaliação e indicação passa por curadoria antes de ser publicada.</strong> Envie só informações que você conferiu. Não inclua nome, foto, idade, escola ou diagnóstico de nenhuma criança — a avaliação é sobre o lugar/serviço, não sobre a criança.</p>
+    <p id="selo-especialidade" class="selo" hidden></p>
+    <form id="form-indicar">
+      <label>Nome do lugar * <input name="name" required maxlength="120"></label>
+      <label>Categoria *
+        <select name="category" id="indicar-categoria" required>
+          <option value="clinicas">Clínicas</option>
+          <option value="escolas">Escolas inclusivas</option>
+          <option value="terapeutas">Terapeutas</option>
+          <option value="medicacao">Medicação</option>
+          <option value="lazer">Lazer</option>
+          <option value="direitos">Direitos</option>
+          <option value="servicos">Serviços</option>
+        </select>
+      </label>
+      <fieldset id="indicar-especialidades"><legend>Especialidades (para clínicas e terapeutas)</legend><div id="indicar-chips" class="chips"></div></fieldset>
+      <label>Endereço <input name="address" maxlength="200"></label>
+      <label>Bairro <input name="neighborhood" maxlength="80"></label>
+      <label>Telefone <input name="phone" maxlength="30"></label>
+      <label>WhatsApp (só números) <input name="whatsapp" maxlength="20"></label>
+      <label>Site / Instagram <input name="website" type="url" maxlength="200" placeholder="https://…"></label>
+      <label>Como é o atendimento?
+        <select name="atendimento">
+          <option value="">Não sei / prefiro não informar</option>
+          <option value="sus">Público (SUS)</option>
+          <option value="particular">Particular</option>
+          <option value="plano">Plano de saúde</option>
+          <option value="sus_particular">Público e particular</option>
+          <option value="plano_particular">Plano de saúde e particular</option>
+        </select>
+      </label>
+      <label>Quais planos de saúde são aceitos? <input name="planosSaude" maxlength="200" placeholder="Ex.: Unimed, Bradesco Saúde, Amil… (deixe em branco se não souber)"></label>
+      <label>Por que você indica? * <textarea name="description" required maxlength="500" rows="4" placeholder="Conte como foi a experiência da sua família com esse lugar."></textarea></label>
+      <button class="btn" type="submit">Enviar indicação</button>
+      <p class="sucesso" id="indicar-sucesso" hidden>Obrigado! Sua indicação foi enviada e passará por curadoria antes de aparecer no guia.</p>
+    </form>
+  </section>
+
+  <!-- PROFISSIONAIS -->
+  <section id="aba-profissionais" class="painel">
+    <h2>Para profissionais</h2>
+    <p>O guia é gratuito para as famílias. Profissionais, clínicas, advogados, terapeutas e empreendedores podem demonstrar interesse em divulgar aqui. Preencha e a equipe da Rede Atípica RJ entra em contato. Estes dados <strong>não</strong> são exibidos publicamente.</p>
+    <form id="form-profissional">
+      <label>Seu nome * <input name="name" required maxlength="120"></label>
+      <label>Negócio / clínica / escritório * <input name="businessName" required maxlength="120"></label>
+      <label>Categoria * <input name="category" required maxlength="80" placeholder="Ex.: fonoaudiologia, advocacia, escola…"></label>
+      <label>Telefone / WhatsApp * <input name="phone" required maxlength="30"></label>
+      <label>E-mail * <input name="email" type="email" required maxlength="120"></label>
+      <label>Mensagem <textarea name="message" maxlength="500" rows="4"></textarea></label>
+      <button class="btn" type="submit">Quero divulgar na Rede Atípica RJ</button>
+      <p class="sucesso" id="profissional-sucesso" hidden>Obrigado! Seu interesse foi registrado. A equipe da Rede Atípica RJ entrará em contato.</p>
+    </form>
+  </section>
+
+  <!-- SUGESTÕES -->
+  <section id="aba-sugestoes" class="painel">
+    <h2>Sugestões de ideias</h2>
+    <p>Tem uma ideia para melhorar o guia? Pode ser um lugar para indicar, um direito que falta, um tema para o Instagram ou uma melhoria na plataforma. Envie aqui — a equipe da Rede Atípica RJ lê todas as sugestões. Elas <strong>não</strong> são exibidas publicamente.</p>
+    <form id="form-sugestao">
+      <label>O que você sugere? *
+        <select name="tipo" required>
+          <option value="lugar">Um lugar para o guia</option>
+          <option value="direito">Um direito ou orientação que falta</option>
+          <option value="instagram">Um tema para o Instagram</option>
+          <option value="melhoria">Uma melhoria na plataforma</option>
+          <option value="outro">Outro</option>
+        </select>
+      </label>
+      <label>Sua ideia * <textarea name="mensagem" required maxlength="800" rows="4" placeholder="Conte sua ideia com o máximo de detalhes que puder."></textarea></label>
+      <label>Seu primeiro nome ou apelido (opcional) <input name="authorName" maxlength="80" placeholder="Ex.: Ana"></label>
+      <p>🔒 Não pedimos nenhum dado pessoal — nem nome completo, telefone ou e-mail.</p>
+      <button class="btn" type="submit">Enviar sugestão</button>
+      <p class="sucesso" id="sugestao-sucesso" hidden>Obrigado! Sua sugestão foi enviada para a equipe da Rede Atípica RJ.</p>
+    </form>
+  </section>
+
+  <!-- DETALHE -->
+  <section id="detalhe" class="painel detalhe" hidden>
+    <button class="btn secundario" id="voltar">← Voltar ao guia</button>
+    <div id="detalhe-conteudo"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Rede Atípica RJ — guia colaborativo e gratuito para famílias atípicas no Rio de Janeiro.</p>
+  <p>As avaliações são da comunidade e não substituem orientação médica, jurídica ou escolar. Verifique sempre as informações de contato e funcionamento diretamente com o lugar.</p>
+  <p>Contato: <a href="mailto:familiaatipicarj@gmail.com">familiaatipicarj@gmail.com</a> · Instagram <a href="https://instagram.com/redeatipicarj" target="_blank" rel="noopener">@redeatipicarj</a> · Linktree: <a href="https://linktr.ee/redeatipicarj" target="_blank" rel="noopener">linktr.ee/redeatipicarj</a> · Tem uma ideia? <a href="#" data-ir="sugestoes">Envie uma sugestão</a></p>
+  <p id="modo" class="modo"></p>
+</footer>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
