@@ -19,6 +19,7 @@
   <button class="aba ativa" data-aba="guia" role="tab" aria-selected="true">Saúde e Terapias</button>
   <button class="aba" data-aba="medicacao" role="tab" aria-selected="false">Medicação</button>
   <button class="aba" data-aba="doacoes" role="tab" aria-selected="false">Doações</button>
+  <button class="aba" data-aba="historias" role="tab" aria-selected="false">Histórias</button>
   <button class="aba" data-aba="direitos" role="tab" aria-selected="false">Orientações sobre direitos</button>
   <button class="aba" data-aba="indicar" role="tab" aria-selected="false">Indicar</button>
   <button class="aba" data-aba="profissionais" role="tab" aria-selected="false">Para profissionais</button>
@@ -166,6 +167,41 @@
       <p class="curadoria">Tudo aqui é gratuito: nenhum item pode ser vendido. Combine a entrega em local público e seguro.</p>
       <button class="btn" type="submit">Enviar anúncio</button>
       <p class="sucesso" id="doacao-sucesso" hidden>Obrigado! Seu anúncio foi enviado e passará por curadoria antes de aparecer na aba Doações.</p>
+    </form>
+  </section>
+
+  <!-- HISTÓRIAS -->
+  <section id="aba-historias" class="painel">
+    <h2>Histórias de famílias</h2>
+    <p>Aqui as famílias contam o que viveram. Um fato, uma conquista ou uma barreira vencida pode dar força para outra família que está passando pelo mesmo.</p>
+    <p class="curadoria">🔎 <strong>Cada história passa por curadoria antes de ser publicada.</strong> Não inclua nome, foto, idade, escola ou diagnóstico de nenhuma criança.</p>
+    <div class="busca">
+      <input id="busca-historias" type="search" placeholder="Buscar por palavra…" aria-label="Buscar histórias">
+      <select id="filtro-historia-tipo" aria-label="Filtrar por tipo de história">
+        <option value="">Todos os tipos</option>
+        <option value="fato">Um fato que vivemos</option>
+        <option value="conquista">Uma conquista</option>
+        <option value="barreira">Uma barreira que vencemos</option>
+      </select>
+    </div>
+    <p id="contador-historias" class="contador"></p>
+    <div id="lista-historias" class="lista"></div>
+    <p id="vazio-historias" class="vazio" hidden>Nenhuma história aprovada ainda. Seja a primeira família a contar.</p>
+
+    <h3>Conte a sua história</h3>
+    <form id="form-historia">
+      <label>O que você quer contar? *
+        <select name="kind" required>
+          <option value="fato">Um fato que vivemos</option>
+          <option value="conquista">Uma conquista</option>
+          <option value="barreira">Uma barreira que vencemos</option>
+        </select>
+      </label>
+      <label>Sua história * <textarea name="story" required minlength="10" maxlength="1000" rows="5" placeholder="Conte o que aconteceu, como foi e o que ajudou a sua família."></textarea></label>
+      <label>Seu primeiro nome ou apelido (opcional) <input name="authorName" maxlength="80" placeholder="Ex.: Ana"></label>
+      <p class="curadoria">🔎 <strong>Cada história passa por curadoria antes de ser publicada.</strong> Não inclua nome, foto, idade, escola ou diagnóstico de nenhuma criança.</p>
+      <button class="btn" type="submit">Enviar história</button>
+      <p class="sucesso" id="historia-sucesso" hidden>Obrigado! Sua história foi enviada e passará por curadoria antes de aparecer na aba Histórias.</p>
     </form>
   </section>
 
