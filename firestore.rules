@@ -75,6 +75,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Histórias de famílias: leitura pública só das aprovadas.
+    // Criação pública só como "pending".
+    match /stories/{id} {
+      allow read: if resource.data.status == 'approved';
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.kind in ['fato', 'conquista', 'barreira']
+        && request.resource.data.story is string
+        && request.resource.data.story.size() >= 10
+        && request.resource.data.story.size() <= 1000
+        && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 80);
+      allow update, delete: if false;
+    }
+
     // Sugestões de ideias: só criar. Nunca ler pela página pública.
     match /suggestions/{id} {
       allow read: if false;
@@ -99,3 +112,4 @@ service cloud.firestore {
     }
   }
 }
+
