@@ -88,6 +88,27 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Empreendedores: leitura pública só dos aprovados.
+    // Criação pública só como "pending". Divulgação gratuita.
+    match /entrepreneurs/{id} {
+      allow read: if resource.data.status == 'approved';
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 2
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() >= 10
+        && request.resource.data.descricao.size() <= 500
+        && request.resource.data.categoria in ['alimentacao', 'artesanato', 'beleza', 'servicos', 'roupas', 'outros']
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() >= 10
+        && request.resource.data.whatsapp.size() <= 15
+        && (!('instagram' in request.resource.data) || request.resource.data.instagram.size() <= 80)
+        && (!('bairro' in request.resource.data) || request.resource.data.bairro.size() <= 80)
+        && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 80);
+      allow update, delete: if false;
+    }
+
     // Sugestões de ideias: só criar. Nunca ler pela página pública.
     match /suggestions/{id} {
       allow read: if false;
