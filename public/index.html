@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rede Atípica RJ — Guia para famílias atípicas no RJ</title>
 <meta name="description" content="Guia colaborativo para famílias atípicas no Rio de Janeiro: clínicas, escolas inclusivas, terapeutas, medicação, lazer, direitos e serviços. Avaliações feitas por famílias, com curadoria.">
-<link rel="stylesheet" href="styles.css?v=5">
-<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
+<link rel="stylesheet" href="styles.css?v=6">
+<script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"}}</script>
 </head>
 <body>
 <header class="topo">
@@ -343,6 +343,25 @@
     </form>
   </section>
 
+  <!-- MODERAÇÃO -->
+  <section id="aba-moderacao" class="painel">
+    <button class="btn secundario" id="mod-voltar">← Voltar ao guia</button>
+    <h2>Moderação</h2>
+    <p>Área restrita da equipe da Rede Atípica RJ. Só quem tem o login de administrador vê e decide o que entra no guia.</p>
+    <div id="mod-login">
+      <form id="form-mod-login">
+        <label>E-mail <input name="email" type="email" required autocomplete="username"></label>
+        <label>Senha <input name="senha" type="password" required autocomplete="current-password"></label>
+        <button class="btn" type="submit">Entrar</button>
+        <p class="erro" id="mod-erro" hidden>Não foi possível entrar. Confira o e-mail e a senha.</p>
+      </form>
+    </div>
+    <div id="mod-area" hidden>
+      <p><span id="mod-quem"></span> · <button class="linklike" id="mod-sair">Sair</button></p>
+      <div id="mod-listas"></div>
+    </div>
+  </section>
+
   <!-- DETALHE -->
   <section id="detalhe" class="painel detalhe" hidden>
     <button class="btn secundario" id="voltar">← Voltar ao guia</button>
@@ -355,10 +374,11 @@
   <p>As avaliações são da comunidade e não substituem orientação médica, jurídica ou escolar. Verifique sempre as informações de contato e funcionamento diretamente com o lugar.</p>
   <p>Contato: <a href="mailto:familiaatipicarj@gmail.com">familiaatipicarj@gmail.com</a> · Instagram <a href="https://instagram.com/redeatipicarj" target="_blank" rel="noopener">@redeatipicarj</a> · Linktree: <a href="https://linktr.ee/redeatipicarj" target="_blank" rel="noopener">linktr.ee/redeatipicarj</a> · Tem uma ideia? <a href="#" data-ir="sugestoes">Envie uma sugestão</a></p>
   <p id="modo" class="modo"></p>
+  <p class="rodape-mod"><button class="linklike-mod" id="ir-moderacao">Moderação</button></p>
 </footer>
 
 <script src="config.js"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
 
