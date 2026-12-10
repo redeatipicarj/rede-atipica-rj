@@ -67,9 +67,11 @@ let reviewsByListing = {};
 let medReports = [];
 let donations = [];
 let stories = [];
+let entrepreneurs = [];
 const TIPOS_HISTORIA = { fato: "Um fato que vivemos", conquista: "Uma conquista", barreira: "Uma barreira que vencemos" };
+const CATEGORIAS_EMPREENDEDOR = { alimentacao: "Alimentação", artesanato: "Artesanato", beleza: "Beleza e cuidado", servicos: "Serviços", roupas: "Roupas e acessórios", outros: "Outros" };
 const CATEGORIAS_DOACAO = { brinquedos: "Brinquedos", roupas: "Roupas", livros: "Livros", materiais_sensoriais: "Materiais sensoriais", equipamentos: "Equipamentos", outros: "Outros" };
-let state = { busca: "", categoria: "", bairro: "", especialidade: "", indicarEspecialidade: "", detalheId: null, nota: 0, medBusca: "", doaBusca: "", doaTipo: "", doaCategoria: "", hisBusca: "", hisTipo: "" };
+let state = { busca: "", categoria: "", bairro: "", especialidade: "", indicarEspecialidade: "", detalheId: null, nota: 0, medBusca: "", doaBusca: "", doaTipo: "", doaCategoria: "", hisBusca: "", hisTipo: "", empBusca: "", empCategoria: "" };
 
 // ---------- dados ----------
 async function lerAprovados(nome) {
@@ -93,8 +95,9 @@ async function carregar() {
     medReports = await lerAprovados("medication_reports");
     donations = await lerAprovados("donations");
     stories = await lerAprovados("stories");
+    entrepreneurs = await lerAprovados("entrepreneurs");
   }
-  montarBairros(); montarChips(); montarIndicarChips(); renderizarDireitos(); renderizarMedicacao(); renderizarDoacoes(); renderizarHistorias(); renderizar();
+  montarBairros(); montarChips(); montarIndicarChips(); renderizarDireitos(); renderizarMedicacao(); renderizarDoacoes(); renderizarHistorias(); renderizarEmpreendedores(); renderizar();
 }
 
 function media(id) {
@@ -248,6 +251,31 @@ function renderizarHistorias() {
   document.getElementById("vazio-historias").hidden = lista.length > 0;
 }
 
+// ---------- empreendedores ----------
+function renderizarEmpreendedores() {
+  const q = (state.empBusca || "").trim().toLowerCase();
+  const lista = entrepreneurs.filter(n =>
+    (!state.empCategoria || n.categoria === state.empCategoria) &&
+    (!q || [n.nome, n.descricao, n.bairro, n.authorName].join(" ").toLowerCase().includes(q)));
+  document.getElementById("contador-empreendedores").textContent = `Negócios aprovados: ${entrepreneurs.length} · Todos passaram por curadoria.`;
+  const box = document.getElementById("lista-empreendedores"); box.innerHTML = "";
+  lista.forEach(n => {
+    const wa = n.whatsapp ? `https://wa.me/${n.whatsapp}?text=${encodeURIComponent("Olá, vi o seu trabalho na Rede Atípica RJ e gostaria de mais informações.")}` : "";
+    const insta = (n.instagram || "").replace(/^@/, "");
+    const card = document.createElement("article"); card.className = "cartao"; card.style.cursor = "default";
+    card.innerHTML = `<h3>${esc(n.nome)}</h3>
+      <p class="meta">${esc(CATEGORIAS_EMPREENDEDOR[n.categoria] || n.categoria)}${n.bairro ? " · " + esc(n.bairro) : ""}</p>
+      <p>${esc(n.descricao)}</p>
+      <div class="acoes">
+        ${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        ${insta ? `<a href="https://instagram.com/${esc(insta)}" target="_blank" rel="noopener">Instagram ↗</a>` : ""}
+      </div>
+      <p class="meta">De ${esc(n.authorName || "Família")}</p>`;
+    box.appendChild(card);
+  });
+  document.getElementById("vazio-empreendedores").hidden = lista.length > 0;
+}
+
 // ---------- detalhe + avaliação ----------
 function mapsUrl(l) { return l.googleMapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([l.name, l.address, l.neighborhood, l.city].filter(Boolean).join(" ")); }
 function abrirDetalhe(id) {
@@ -336,6 +364,8 @@ document.getElementById("filtro-doacao-tipo").onchange = e => { state.doaTipo = 
 document.getElementById("filtro-doacao-categoria").onchange = e => { state.doaCategoria = e.target.value; renderizarDoacoes(); };
 document.getElementById("busca-historias").oninput = e => { state.hisBusca = e.target.value; renderizarHistorias(); };
 document.getElementById("filtro-historia-tipo").onchange = e => { state.hisTipo = e.target.value; renderizarHistorias(); };
+document.getElementById("busca-empreendedores").oninput = e => { state.empBusca = e.target.value; renderizarEmpreendedores(); };
+document.getElementById("filtro-empreendedor-categoria").onchange = e => { state.empCategoria = e.target.value; renderizarEmpreendedores(); };
 
 document.getElementById("form-medicacao").onsubmit = async e => {
   e.preventDefault();
@@ -374,6 +404,25 @@ document.getElementById("form-historia").onsubmit = async e => {
     await addDoc(collection(db, "stories"), { ...historia, createdAt: serverTimestamp() });
   }
   document.getElementById("historia-sucesso").hidden = false; e.target.reset();
+};
+document.getElementById("form-empreendedor").onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const negocio = { nome: fd.get("nome"), descricao: (fd.get("descricao") || "").toString().slice(0, 500), categoria: fd.get("categoria"), whatsapp: (fd.get("whatsapp") || "").replace(/\D/g, ""), instagram: (fd.get("instagram") || "").toString().slice(0, 80), bairro: (fd.get("bairro") || "").toString().slice(0, 80), authorName: (fd.get("authorName") || "").toString().slice(0, 80), status: "pending", createdAt: new Date().toISOString() };
+  try {
+    if (DEMO) {
+      const pend = JSON.parse(localStorage.getItem("redeatipica-pending-empreendedores") || "[]");
+      pend.push(negocio); localStorage.setItem("redeatipica-pending-empreendedores", JSON.stringify(pend));
+    } else {
+      await addDoc(collection(db, "entrepreneurs"), { ...negocio, createdAt: serverTimestamp() });
+    }
+    document.getElementById("empreendedor-erro").hidden = true;
+    document.getElementById("empreendedor-sucesso").hidden = false; e.target.reset();
+  } catch (err) {
+    console.error(err);
+    document.getElementById("empreendedor-sucesso").hidden = true;
+    document.getElementById("empreendedor-erro").hidden = false;
+  }
 };
 
 document.getElementById("form-indicar").onsubmit = async e => {
