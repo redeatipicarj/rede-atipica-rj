@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rede Atípica RJ — Guia para famílias atípicas no RJ</title>
 <meta name="description" content="Guia colaborativo para famílias atípicas no Rio de Janeiro: clínicas, escolas inclusivas, terapeutas, medicação, lazer, direitos e serviços. Avaliações feitas por famílias, com curadoria.">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script type="importmap">{"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}</script>
 </head>
 <body>
@@ -13,6 +13,7 @@
   <h1>🌟 Rede Atípica RJ</h1>
   <p class="sub">Guia para famílias atípicas no RJ: clínicas, escolas, medicação, lazer e direitos.</p>
   <p class="lema">Faça suas indicações e ajude outras famílias — tudo de forma anônima. Feito por e para famílias atípicas.</p>
+  <p class="empreender">Você é uma família que empreende? <button class="linklike-claro" data-ir="empreendedores">Divulgue seu trabalho gratuitamente na plataforma →</button></p>
   <p class="contato">Dúvidas, correções ou pedido de remoção: <a href="mailto:familiaatipicarj@gmail.com">familiaatipicarj@gmail.com</a> · Instagram: <a href="https://instagram.com/redeatipicarj" target="_blank" rel="noopener">@redeatipicarj</a></p>
 </header>
 
@@ -24,6 +25,7 @@
   <button class="aba" data-aba="direitos" role="tab" aria-selected="false">Orientações sobre direitos</button>
   <button class="aba" data-aba="indicar" role="tab" aria-selected="false">Indicar</button>
   <button class="aba" data-aba="profissionais" role="tab" aria-selected="false">Para profissionais</button>
+  <button class="aba" data-aba="empreendedores" role="tab" aria-selected="false">Empreendedores</button>
   <button class="aba" data-aba="sugestoes" role="tab" aria-selected="false">Sugestões</button>
 </nav>
 
@@ -207,6 +209,52 @@
     </form>
   </section>
 
+  <!-- EMPREENDEDORES -->
+  <section id="aba-empreendedores" class="painel">
+    <h2>Empreendedores da nossa rede</h2>
+    <p>Famílias atípicas que empreendem divulgam aqui o seu trabalho — de graça. Conheça, apoie e espalhe para outras famílias.</p>
+    <p class="curadoria">🔎 <strong>Cada divulgação passa por curadoria antes de ser publicada.</strong></p>
+    <div class="busca">
+      <input id="busca-empreendedores" type="search" placeholder="Buscar por negócio, produto ou bairro…" aria-label="Buscar empreendedores">
+      <select id="filtro-empreendedor-categoria" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        <option value="alimentacao">Alimentação</option>
+        <option value="artesanato">Artesanato</option>
+        <option value="beleza">Beleza e cuidado</option>
+        <option value="servicos">Serviços</option>
+        <option value="roupas">Roupas e acessórios</option>
+        <option value="outros">Outros</option>
+      </select>
+    </div>
+    <p id="contador-empreendedores" class="contador"></p>
+    <div id="lista-empreendedores" class="lista"></div>
+    <p id="vazio-empreendedores" class="vazio" hidden>Nenhum negócio aprovado ainda. Seja a primeira família a divulgar o seu trabalho.</p>
+
+    <h3>Divulgue o seu trabalho</h3>
+    <p>É gratuito. Cada cadastro passa por curadoria antes de aparecer.</p>
+    <form id="form-empreendedor">
+      <label>Nome do negócio * <input name="nome" required minlength="2" maxlength="120" placeholder="Ex.: Doces da Ana"></label>
+      <label>O que você faz ou vende * <textarea name="descricao" required minlength="10" maxlength="500" rows="4" placeholder="Conte o que você vende ou qual serviço oferece."></textarea></label>
+      <label>Categoria *
+        <select name="categoria" required>
+          <option value="alimentacao">Alimentação</option>
+          <option value="artesanato">Artesanato</option>
+          <option value="beleza">Beleza e cuidado</option>
+          <option value="servicos">Serviços</option>
+          <option value="roupas">Roupas e acessórios</option>
+          <option value="outros">Outros</option>
+        </select>
+      </label>
+      <label>WhatsApp para contato * <input name="whatsapp" required inputmode="tel" placeholder="(21) 99999-9999"></label>
+      <label>Instagram (opcional) <input name="instagram" maxlength="80" placeholder="@seunegocio"></label>
+      <label>Bairro (opcional) <input name="bairro" maxlength="80" placeholder="Ex.: Tijuca"></label>
+      <label>Seu primeiro nome ou apelido (opcional) <input name="authorName" maxlength="80" placeholder="Ex.: Ana"></label>
+      <button class="btn" type="submit">Enviar para curadoria</button>
+      <p class="sucesso" id="empreendedor-sucesso" hidden>Obrigado! Sua divulgação foi enviada e passará por curadoria antes de aparecer na aba Empreendedores.</p>
+      <p class="erro" id="empreendedor-erro" hidden>Não foi possível enviar agora. Verifique a conexão e tente novamente.</p>
+    </form>
+  </section>
+
   <!-- DIREITOS -->
   <section id="aba-direitos" class="painel">
     <h2>Orientações sobre direitos</h2>
@@ -310,7 +358,7 @@
 </footer>
 
 <script src="config.js"></script>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
 
