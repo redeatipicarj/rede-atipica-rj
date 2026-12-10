@@ -2,10 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Lugares: leitura pública só dos aprovados.
-    // Criação pública só como "pending", sem nota inventada e sem upload.
+    // Administrador da moderação: só o login da Rede Atípica RJ.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'familiaatipicarj@gmail.com';
+    }
+
+    // Lugares: leitura pública só dos aprovados. O administrador lê os pendentes
+    // e aprova ou recusa pela tela de Moderação no rodapé do site.
     match /listings/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.name is string
         && request.resource.data.name.size() > 1
@@ -19,14 +24,14 @@ service cloud.firestore {
         && request.resource.data.googlePlaceId == ''
         && (!('atendimento' in request.resource.data) || request.resource.data.atendimento in ['', 'sus', 'particular', 'plano', 'sus_particular', 'plano_particular'])
         && (!('planosSaude' in request.resource.data) || request.resource.data.planosSaude.size() <= 200);
-      // Ninguém edita ou apaga pela página pública. Só o dono do projeto, pelo console.
-      allow update, delete: if false;
+      // Só o administrador edita ou apaga: pela tela de Moderação no site ou pelo console.
+      allow update, delete: if isAdmin();
     }
 
     // Avaliações: leitura pública só das aprovadas.
     // Criação pública só como "pending", nota de 1 a 5, comentário até 500 caracteres.
     match /reviews/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.listingId is int
         && request.resource.data.rating is int
@@ -34,13 +39,13 @@ service cloud.firestore {
         && request.resource.data.rating <= 5
         && (!('comment' in request.resource.data) || request.resource.data.comment.size() <= 500)
         && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 40);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Relatos de medicação: leitura pública só dos aprovados.
     // Criação pública só como "pending". Sem campo de dose em lugar nenhum.
     match /medication_reports/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.placeName is string
         && request.resource.data.placeName.size() >= 2
@@ -54,13 +59,13 @@ service cloud.firestore {
         && (!('medicinePurpose' in request.resource.data) || request.resource.data.medicinePurpose.size() <= 300)
         && (!('useExperience' in request.resource.data) || request.resource.data.useExperience.size() <= 800)
         && (!('reactionExperience' in request.resource.data) || request.resource.data.reactionExperience.size() <= 800);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Doações: leitura pública só das aprovadas. Medicamentos nunca entram aqui.
     // Criação pública só como "pending", item sempre gratuito.
     match /donations/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.kind in ['oferta', 'busca']
         && request.resource.data.itemCategory in ['brinquedos', 'roupas', 'livros', 'materiais_sensoriais', 'equipamentos', 'outros']
@@ -72,26 +77,26 @@ service cloud.firestore {
         && request.resource.data.contactName.size() <= 80
         && (!('description' in request.resource.data) || request.resource.data.description.size() <= 600)
         && (!('conditionText' in request.resource.data) || request.resource.data.conditionText.size() <= 120);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Histórias de famílias: leitura pública só das aprovadas.
     // Criação pública só como "pending".
     match /stories/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.kind in ['fato', 'conquista', 'barreira']
         && request.resource.data.story is string
         && request.resource.data.story.size() >= 10
         && request.resource.data.story.size() <= 1000
         && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 80);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Empreendedores: leitura pública só dos aprovados.
     // Criação pública só como "pending". Divulgação gratuita.
     match /entrepreneurs/{id} {
-      allow read: if resource.data.status == 'approved';
+      allow read: if resource.data.status == 'approved' || isAdmin();
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.nome is string
         && request.resource.data.nome.size() >= 2
@@ -106,30 +111,30 @@ service cloud.firestore {
         && (!('instagram' in request.resource.data) || request.resource.data.instagram.size() <= 80)
         && (!('bairro' in request.resource.data) || request.resource.data.bairro.size() <= 80)
         && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 80);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Sugestões de ideias: só criar. Nunca ler pela página pública.
     match /suggestions/{id} {
-      allow read: if false;
+      allow read: if isAdmin();
       allow create: if request.resource.data.status == 'new'
         && request.resource.data.tipo in ['lugar', 'direito', 'instagram', 'melhoria', 'outro']
         && request.resource.data.mensagem is string
         && request.resource.data.mensagem.size() >= 3
         && request.resource.data.mensagem.size() <= 800
         && (!('authorName' in request.resource.data) || request.resource.data.authorName.size() <= 80);
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
 
     // Interesse de profissionais: só criar. Nunca ler pela página pública.
     match /professional_leads/{id} {
-      allow read: if false;
+      allow read: if isAdmin();
       allow create: if request.resource.data.status == 'new'
         && request.resource.data.name is string
         && request.resource.data.name.size() > 1
         && request.resource.data.email is string
         && request.resource.data.email.size() > 3;
-      allow update, delete: if false;
+      allow update, delete: if isAdmin();
     }
   }
 }
