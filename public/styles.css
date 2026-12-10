@@ -66,4 +66,5 @@ footer{background:#1d3557;color:#fff;padding:20px 16px;margin-top:24px;font-size
 footer a{color:#ffe08a}
 .modo{opacity:.8}
 @media (max-width:600px){.topo h1{font-size:1.4rem}.abas{position:static;flex-wrap:nowrap;overflow-x:auto}.aba{flex:0 0 auto}.busca{flex-direction:column}.busca input,.busca select{width:100%}#chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:0 0 auto;font-size:.85rem;padding:5px 10px}}
+/* v5.1 - alinhamento do link Empreendedores no cabecalho */
 
