@@ -55,6 +55,11 @@ const DIREITOS = [
     passos: ["Na cidade do Rio: entre no MinhaSaúde.Rio e busque a Carteira do Espectro Autista.", "Preencha o formulário e anexe foto 3×4, RG, comprovante de residência e laudo específico de TEA (CID F84).", "Acompanhe a análise no portal (prazo informado no site). Baixe e imprima a carteira quando aprovada.", "Fora da capital, procure a secretaria municipal de saúde do seu município para saber o canal de pedido."],
     docs: ["Foto 3×4 recente", "RG", "Comprovante de residência", "Laudo específico de TEA com CID F84"],
     link: { texto: "MinhaSaúde.Rio — canal verificado da capital", url: "https://minhasaude.rio/" } },
+  { titulo: "Carteira da Mãe Atípica", base: "Lei Estadual nº 11.186/2026 (14 de maio de 2026); Portaria Detran-RJ nº 7.213/2026.",
+    resumo: "Documento gratuito do Detran-RJ que identifica a mãe, o pai ou o responsável legal que é o cuidador principal de pessoa com deficiência, transtorno do neurodesenvolvimento ou doença rara. Serve para comprovar a condição de cuidador e ter atendimento prioritário, inclusive quando estiver sem a pessoa assistida. Vale por 5 anos, em versão física e digital. Não é aposentadoria e não garante sozinha outros benefícios, como apoio psicológico ou renda emergencial.",
+    passos: ["Confira se está no período certo: o pedido só pode ser feito no semestre do aniversário da pessoa assistida (janeiro a junho, ou julho a dezembro).", "Entre no portal Detran RJ Digital com a sua conta Gov.br.", "No menu Identificação Civil, escolha Cartão da Mãe Atípica e clique em Solicitar.", "Preencha os dados exatamente como estão nas identidades do cuidador e da pessoa assistida, emitidas pelo Detran-RJ.", "Escolha o posto de identificação para retirar a carteira e compareça com a sua identidade e o protocolo. O prazo de entrega é de até 12 dias úteis."],
+    docs: ["Carteira de identidade do cuidador emitida pelo Detran-RJ há menos de 10 anos, com CPF", "Comprovação do vínculo como mãe, pai ou responsável legal", "Carteira de identidade da pessoa assistida emitida pelo Detran-RJ", "Cartão PcD da pessoa assistida, emitido pelo Detran-RJ"],
+    link: { texto: "Detran-RJ — Cartão da Mãe Atípica", url: "https://www.detran.rj.gov.br/todos-os-servicos/servicos-dic/cartao-da-mae-atipica.html" } },
 ];
 
 const cfg = window.FIREBASE_CONFIG || {};
