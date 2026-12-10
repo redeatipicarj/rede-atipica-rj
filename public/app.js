@@ -2,7 +2,8 @@
 // Sem upload de foto/arquivo. Sem cópia de avaliações do Google: a nota que vale é a da plataforma.
 // Toda avaliação/indicação nova entra com status "pending" e só aparece após curadoria.
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { getFirestore, collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
 
 const CURACAO_MSG = "Cada avaliação e indicação passa por curadoria antes de ser publicada.";
 const OBRIGADO_AVALIACAO = "Obrigado! Sua avaliação foi enviada e passará por curadoria antes de aparecer no guia.";
@@ -64,8 +65,10 @@ const DIREITOS = [
 
 const cfg = window.FIREBASE_CONFIG || {};
 const DEMO = !cfg.apiKey || cfg.apiKey === "PREENCHER";
+const ADMIN_EMAIL = "familiaatipicarj@gmail.com";
 let db = null;
-if (!DEMO) { try { db = getFirestore(initializeApp(cfg)); } catch (e) { console.error("Firebase não inicializado", e); } }
+let auth = null;
+if (!DEMO) { try { const app = initializeApp(cfg); db = getFirestore(app); auth = getAuth(app); } catch (e) { console.error("Firebase não inicializado", e); } }
 
 let listings = [];
 let reviewsByListing = {};
@@ -470,6 +473,121 @@ document.getElementById("form-profissional").onsubmit = async e => {
 };
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+// ---------- moderação (área restrita, link discreto no rodapé) ----------
+const MOD_GRUPOS = [
+  ["listings", "Indicações de lugares", "pending"],
+  ["reviews", "Avaliações", "pending"],
+  ["medication_reports", "Relatos de medicação", "pending"],
+  ["donations", "Doações", "pending"],
+  ["stories", "Histórias", "pending"],
+  ["entrepreneurs", "Empreendedores", "pending"],
+  ["suggestions", "Sugestões de ideias", "new"],
+  ["professional_leads", "Interesse de profissionais", "new"],
+];
+let modUsuario = null;
+
+function mostrarModeracao() {
+  document.querySelectorAll(".painel").forEach(p => p.classList.remove("ativo"));
+  document.querySelectorAll(".aba").forEach(b => b.classList.remove("ativa"));
+  const sec = document.getElementById("aba-moderacao");
+  if (sec) { sec.classList.add("ativo"); document.getElementById("detalhe").hidden = true; }
+  atualizarModLogin();
+}
+
+function atualizarModLogin() {
+  const loginBox = document.getElementById("mod-login");
+  const areaBox = document.getElementById("mod-area");
+  const quem = document.getElementById("mod-quem");
+  if (!loginBox || !areaBox) return;
+  if (modUsuario) {
+    loginBox.hidden = true; areaBox.hidden = false;
+    if (quem) quem.textContent = "Logado como " + modUsuario.email;
+    carregarPendentes();
+  } else {
+    loginBox.hidden = false; areaBox.hidden = true;
+    const l = document.getElementById("mod-listas"); if (l) l.innerHTML = "";
+  }
+}
+
+if (auth) onAuthStateChanged(auth, u => {
+  modUsuario = (u && u.email === ADMIN_EMAIL) ? u : null;
+  if (u && u.email !== ADMIN_EMAIL) signOut(auth).catch(() => {});
+  const sec = document.getElementById("aba-moderacao");
+  if (sec && sec.classList.contains("ativo")) atualizarModLogin();
+});
+
+const modForm = document.getElementById("form-mod-login");
+if (modForm) modForm.onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const erro = document.getElementById("mod-erro");
+  if (erro) erro.hidden = true;
+  if (!auth) { if (erro) { erro.textContent = "Login indisponível no modo demonstração."; erro.hidden = false; } return; }
+  try {
+    const cred = await signInWithEmailAndPassword(auth, fd.get("email"), fd.get("senha"));
+    if (cred.user.email !== ADMIN_EMAIL) { await signOut(auth); throw new Error("restrito"); }
+    modUsuario = cred.user; atualizarModLogin();
+  } catch (err) {
+    console.error(err);
+    if (erro) { erro.textContent = "Não foi possível entrar. Confira o e-mail e a senha."; erro.hidden = false; }
+  }
+};
+const modSair = document.getElementById("mod-sair");
+if (modSair) modSair.onclick = async () => { if (auth) await signOut(auth); modUsuario = null; atualizarModLogin(); };
+const irMod = document.getElementById("ir-moderacao");
+if (irMod) irMod.onclick = mostrarModeracao;
+const modVoltar = document.getElementById("mod-voltar");
+if (modVoltar) modVoltar.onclick = () => mostrarAba("guia");
+
+async function carregarPendentes() {
+  const box = document.getElementById("mod-listas");
+  if (!box || !db) return;
+  box.innerHTML = "<p>Carregando pendências…</p>";
+  let total = 0;
+  let html = "";
+  for (const [colecao, titulo, statusAlvo] of MOD_GRUPOS) {
+    let docs = [];
+    try {
+      const s = await getDocs(query(collection(db, colecao), where("status", "==", statusAlvo)));
+      docs = s.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+    } catch (e) { console.error("Falha ao ler pendentes de " + colecao, e); }
+    total += docs.length;
+    html += `<h3>${esc(titulo)} — ${docs.length} pendente(s)</h3>`;
+    if (!docs.length) { html += `<p class="vazio">Nada pendente aqui.</p>`; continue; }
+    html += docs.map(d => modItemHtml(colecao, d)).join("");
+  }
+  box.innerHTML = `<p class="contador">Total pendente: <strong>${total}</strong></p>` + html;
+  box.querySelectorAll("[data-mod-acao]").forEach(b => b.onclick = () => modAcao(b.dataset.modColecao, b.dataset.modId, b.dataset.modAcao));
+}
+
+function modItemHtml(colecao, d) {
+  const linhas = Object.entries(d).filter(([k]) => !["firestoreId", "status", "createdAt"].includes(k)).map(([k, v]) => {
+    let texto = Array.isArray(v) ? v.join(", ") : String(v ?? "");
+    if (colecao === "reviews" && k === "listingId") {
+      const lugar = listings.find(l => l.id === v);
+      texto = lugar ? `${lugar.name} (id ${v})` : `lugar id ${v}`;
+    }
+    return `<dt>${esc(k)}</dt><dd>${esc(texto)}</dd>`;
+  }).join("");
+  const quando = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleString("pt-BR") : (d.createdAt || "");
+  const ehNovo = MOD_GRUPOS.find(g => g[0] === colecao)[2] === "new";
+  const botoes = ehNovo
+    ? `<button class="btn" data-mod-acao="lido" data-mod-colecao="${esc(colecao)}" data-mod-id="${esc(d.firestoreId)}">Marcar como lida</button>`
+    : `<button class="btn" data-mod-acao="aprovar" data-mod-colecao="${esc(colecao)}" data-mod-id="${esc(d.firestoreId)}">Aprovar</button>`;
+  return `<div class="mod-item"><dl>${linhas}</dl>${quando ? `<p class="meta">Enviado em ${esc(quando)}</p>` : ""}<div class="mod-acoes">${botoes}<button class="btn recusar" data-mod-acao="recusar" data-mod-colecao="${esc(colecao)}" data-mod-id="${esc(d.firestoreId)}">Recusar / excluir</button></div></div>`;
+}
+
+async function modAcao(colecao, id, acao) {
+  if (!db) return;
+  try {
+    const ref = doc(db, colecao, id);
+    if (acao === "aprovar") await updateDoc(ref, { status: "approved" });
+    else if (acao === "lido") await updateDoc(ref, { status: "lido" });
+    else await deleteDoc(ref);
+    carregarPendentes();
+  } catch (e) { console.error(e); alert("Não foi possível concluir. Verifique se o login e as regras do banco estão certos e tente de novo."); }
+}
 
 carregar().catch(err => { console.error(err); document.getElementById("lista").innerHTML = "<p>Não foi possível carregar o guia. Verifique a conexão e recarregue a página.</p>"; });
 
