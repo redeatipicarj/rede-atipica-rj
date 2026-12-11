@@ -97,7 +97,7 @@ async function carregar() {
     document.getElementById("modo").textContent = "Modo demonstração: configuração do Firebase ainda não preenchida (ver config.js). Os lugares acima são os 22 reais; envios feitos aqui ficam só neste navegador e não vão para o banco.";
   } else {
     const snap = await getDocs(query(collection(db, "listings"), where("status", "==", "approved")));
-    listings = snap.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() })).sort((a, b) => a.id - b.id);
+    listings = snap.docs.map(doc => { const d = doc.data(); return { firestoreId: doc.id, ...d, id: d.id ?? idEstavel(doc.id) }; }).sort((a, b) => a.id - b.id);
     reviewsByListing = {};
     (await lerAprovados("reviews")).forEach(r => { (reviewsByListing[r.listingId] ||= []).push(r); });
     medReports = await lerAprovados("medication_reports");
@@ -161,14 +161,18 @@ function renderizar() {
   const box = document.getElementById("lista"); box.innerHTML = "";
   lista.forEach(l => {
     const m = media(l.id); const n = totalAvaliacoes(l.id);
+    const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}?text=${encodeURIComponent("Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.")}` : "";
     const card = document.createElement("article"); card.className = "cartao"; card.tabIndex = 0;
     card.innerHTML = `<h3>${esc(l.name)}</h3>
       <p class="meta">${esc(CATEGORIAS[l.category] || l.category)} · ${esc(l.neighborhood || "")} ${l.city ? "· " + esc(l.city) : ""}</p>
       ${atendimentoTexto(l) ? `<p class="meta">🏥 ${esc(atendimentoTexto(l))}</p>` : ""}
       <p>${esc(l.description || "")}</p>
+      ${l.address ? `<p class="meta">📍 ${esc(l.address)}</p>` : ""}
+      ${(wa || l.website) ? `<div class="acoes">${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${l.website ? `<a href="${esc(l.website)}" target="_blank" rel="noopener">${rotuloSite(l)}</a>` : ""}</div>` : ""}
       <p>${(l.specialties || []).map(s => `<span class="etiqueta">${esc(ESP_LABEL[s] || s)}</span>`).join("")}</p>
       <p>${m ? `★ ${m.toFixed(1)} · ${n} avaliação(ões) da comunidade` : `<span class="sem-avaliacao">Sem avaliações ainda — seja a primeira família a avaliar</span>`}</p>`;
     card.onclick = () => abrirDetalhe(l.id);
+    card.querySelector(".acoes")?.addEventListener("click", e => e.stopPropagation());
     card.onkeydown = e => { if (e.key === "Enter") abrirDetalhe(l.id); };
     box.appendChild(card);
   });
@@ -285,6 +289,8 @@ function renderizarEmpreendedores() {
 }
 
 // ---------- detalhe + avaliação ----------
+function idEstavel(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 2147483647; }
+function rotuloSite(l) { return (l.website || "").includes("instagram.com") ? "Instagram ↗" : "Site oficial ↗"; }
 function mapsUrl(l) { return l.googleMapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([l.name, l.address, l.neighborhood, l.city].filter(Boolean).join(" ")); }
 function abrirDetalhe(id) {
   state.detalheId = id; state.nota = 0;
@@ -304,7 +310,7 @@ function abrirDetalhe(id) {
       ${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       ${l.phone ? `<a href="tel:${esc(l.phone)}">Ligar</a>` : ""}
       <a href="${esc(mapsUrl(l))}" target="_blank" rel="noopener">Ver no Google Maps ↗</a>
-      ${l.website ? `<a href="${esc(l.website)}" target="_blank" rel="noopener">Site oficial ↗</a>` : ""}
+      ${l.website ? `<a href="${esc(l.website)}" target="_blank" rel="noopener">${rotuloSite(l)}</a>` : ""}
     </div>
     <p>${m ? `★ ${m.toFixed(1)} · ${rs.length} avaliação(ões) da comunidade` : `<span class="sem-avaliacao">Sem avaliações ainda</span>`} — a nota que vale é a das avaliações feitas aqui na plataforma. Para ver as avaliações do Google, use o link do Google Maps.</p>
     <div class="curadoria">🔎 <strong>${CURACAO_MSG}</strong></div>
@@ -437,7 +443,7 @@ document.getElementById("form-indicar").onsubmit = async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const esp = [...document.querySelectorAll("#indicar-chips .chip.selecionado")].map(c => c.dataset.valor);
-  const listing = { name: fd.get("name"), category: fd.get("category"), specialties: esp, address: fd.get("address") || "", neighborhood: fd.get("neighborhood") || "", city: "Rio de Janeiro", phone: fd.get("phone") || "", whatsapp: (fd.get("whatsapp") || "").replace(/\D/g, ""), website: fd.get("website") || "", atendimento: fd.get("atendimento") || "", planosSaude: (fd.get("planosSaude") || "").toString().slice(0, 200), description: fd.get("description"), source: "familia", googlePlaceId: "", googleRating: null, avgRating: null, reviewCount: 0, featured: false, status: "pending", createdAt: new Date().toISOString() };
+  const listing = { id: Date.now(), name: fd.get("name"), category: fd.get("category"), specialties: esp, address: fd.get("address") || "", neighborhood: fd.get("neighborhood") || "", city: "Rio de Janeiro", phone: fd.get("phone") || "", whatsapp: (fd.get("whatsapp") || "").replace(/\D/g, ""), website: fd.get("website") || "", atendimento: fd.get("atendimento") || "", planosSaude: (fd.get("planosSaude") || "").toString().slice(0, 200), description: fd.get("description"), source: "familia", googlePlaceId: "", googleRating: null, avgRating: null, reviewCount: 0, featured: false, status: "pending", createdAt: new Date().toISOString() };
   if (DEMO) {
     const pend = JSON.parse(localStorage.getItem("redeatipica-pending-listings") || "[]");
     pend.push(listing); localStorage.setItem("redeatipica-pending-listings", JSON.stringify(pend));
