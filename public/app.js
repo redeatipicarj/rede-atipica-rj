@@ -555,6 +555,48 @@ if (irMod) irMod.onclick = mostrarModeracao;
 const modVoltar = document.getElementById("mod-voltar");
 if (modVoltar) modVoltar.onclick = () => mostrarAba("guia");
 
+// Contatos conferidos em fontes oficiais em 11/12/2026 (ver CONTATOS-FALTANTES.md).
+// Só preenche o que estava faltando ou errado. Não inclui o que não foi confirmado
+// (telefone do Kinoplex, telefone da Luna ABA, WhatsApp/telefone da Mayara Carias).
+const CONTATOS_VERIFICADOS = [
+  { id: 1, address: "Rua Goethe, 75 – Botafogo, Rio de Janeiro – RJ, CEP 22281-020", neighborhood: "Botafogo", whatsapp: "21995211215" },
+  { id: 3, address: "Rua Sorocaba, 240 – Botafogo, Rio de Janeiro – RJ, CEP 22271-110", neighborhood: "Botafogo", whatsapp: "2120185921", phone: "2120185921", website: "https://janosaude.com.br/" },
+  { id: 19, address: "Av. dos Estados, s/nº, Campo Grande, Rio de Janeiro/RJ — CEP 23055-080", neighborhood: "Campo Grande", phone: "2123336724", website: "https://sepm.rj.gov.br/unidade/?id=85" },
+  { id: 4, address: "Av. Sete de Setembro, 317, Icaraí, Niterói – RJ", whatsapp: "21988976293", phone: "21988976293" },
+  { id: 5, website: "http://webapp.sme.rio.rj.gov.br/jcartela/publico/pesquisa.do?cmd=listarEscolasDaCre&idSetor=1603" },
+  { id: 20, phone: "2122857546", website: "https://www.gov.br/ines" },
+  { id: 21, phone: "2135145200", website: "https://www.gov.br/mast/pt-br" },
+  { id: 10, whatsapp: "2136130705", phone: "2139006672", website: "https://bioparquedorio.com.br/" },
+  { id: 11, website: "https://www.kinoplex.com.br/-/kinoplex-madureira" },
+  { id: 9, whatsapp: "2136130705", phone: "2139006670", website: "https://www.aquariomarinhodorio.com.br/" },
+  { id: 8, website: "https://www.sessaoazul.com.br/" },
+  { id: 18, phone: "136" },
+  { id: 7, whatsapp: "21996461001", phone: "21996461001" },
+];
+
+async function aplicarContatos() {
+  const res = document.getElementById("aplicar-contatos-resultado");
+  const btn = document.getElementById("aplicar-contatos");
+  if (!modUsuario) { if (res) { res.hidden = false; res.textContent = "Entre como administrador para aplicar."; } return; }
+  if (btn) btn.disabled = true;
+  if (res) { res.hidden = false; res.textContent = "Aplicando..."; }
+  let ok = 0; const falhas = [];
+  for (const u of CONTATOS_VERIFICADOS) {
+    try {
+      const snap = await getDocs(query(collection(db, "listings"), where("id", "==", u.id)));
+      if (snap.empty) { falhas.push("id " + u.id + ": lugar não encontrado"); continue; }
+      const dados = {};
+      ["address", "neighborhood", "city", "phone", "whatsapp", "website"].forEach(k => { if (u[k] !== undefined) dados[k] = u[k]; });
+      await updateDoc(snap.docs[0].ref, dados);
+      ok++;
+    } catch (err) { console.error(err); falhas.push("id " + u.id + ": " + (err && err.message ? err.message : err)); }
+  }
+  if (btn) btn.disabled = false;
+  if (res) res.textContent = "Aplicado em " + ok + " de " + CONTATOS_VERIFICADOS.length + " lugares." + (falhas.length ? " Não aplicado: " + falhas.join("; ") : " Recarregue o guia para ver os cartões atualizados.");
+}
+const aplicarBtn = document.getElementById("aplicar-contatos");
+if (aplicarBtn) aplicarBtn.onclick = aplicarContatos;
+
 async function carregarPendentes() {
   const box = document.getElementById("mod-listas");
   if (!box || !db) return;
