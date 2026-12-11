@@ -296,6 +296,7 @@ function abrirDetalhe(id) {
   state.detalheId = id; state.nota = 0;
   const l = listings.find(x => x.id === id); if (!l) return;
   mostrarAba(null);
+  document.getElementById("detalhe").classList.add("ativo");
   document.getElementById("detalhe").hidden = false;
   const m = media(id); const rs = reviewsByListing[id] || [];
   const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}?text=${encodeURIComponent("Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.")}` : "";
