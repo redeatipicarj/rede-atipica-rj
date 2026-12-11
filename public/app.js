@@ -161,7 +161,7 @@ function renderizar() {
   const box = document.getElementById("lista"); box.innerHTML = "";
   lista.forEach(l => {
     const m = media(l.id); const n = totalAvaliacoes(l.id);
-    const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}?text=${encodeURIComponent("Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.")}` : "";
+    const wa = l.whatsapp ? waLink(l.whatsapp, "Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.") : "";
     const card = document.createElement("article"); card.className = "cartao"; card.tabIndex = 0;
     card.innerHTML = `<h3>${esc(l.name)}</h3>
       <p class="meta">${esc(CATEGORIAS[l.category] || l.category)} · ${esc(l.neighborhood || "")} ${l.city ? "· " + esc(l.city) : ""}</p>
@@ -232,7 +232,7 @@ function renderizarDoacoes() {
   document.getElementById("contador-doacoes").textContent = `Anúncios aprovados: ${donations.length} · Tudo gratuito, com curadoria.`;
   const box = document.getElementById("lista-doacoes"); box.innerHTML = "";
   lista.forEach(d => {
-    const wa = d.whatsapp ? `https://wa.me/${String(d.whatsapp).replace(/\D/g, "")}` : "";
+    const wa = waLink(d.whatsapp);
     const card = document.createElement("article"); card.className = "cartao"; card.style.cursor = "default";
     card.innerHTML = `<h3>${esc(d.title)}</h3>
       <p class="meta">${d.kind === "busca" ? "Procurando" : "Doando"} · ${esc(CATEGORIAS_DOACAO[d.itemCategory] || d.itemCategory)} · ${esc(d.neighborhood || "")} ${d.city ? "· " + esc(d.city) : ""}</p>
@@ -272,7 +272,7 @@ function renderizarEmpreendedores() {
   document.getElementById("contador-empreendedores").textContent = `Negócios aprovados: ${entrepreneurs.length} · Todos passaram por curadoria.`;
   const box = document.getElementById("lista-empreendedores"); box.innerHTML = "";
   lista.forEach(n => {
-    const wa = n.whatsapp ? `https://wa.me/${n.whatsapp}?text=${encodeURIComponent("Olá, vi o seu trabalho na Rede Atípica RJ e gostaria de mais informações.")}` : "";
+    const wa = waLink(n.whatsapp, "Olá, vi o seu trabalho na Rede Atípica RJ e gostaria de mais informações.");
     const insta = (n.instagram || "").replace(/^@/, "");
     const card = document.createElement("article"); card.className = "cartao"; card.style.cursor = "default";
     card.innerHTML = `<h3>${esc(n.nome)}</h3>
@@ -291,6 +291,14 @@ function renderizarEmpreendedores() {
 // ---------- detalhe + avaliação ----------
 function idEstavel(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 2147483647; }
 function rotuloSite(l) { return (l.website || "").includes("instagram.com") ? "Instagram ↗" : "Site oficial ↗"; }
+// wa.me exige o número em formato internacional. Os números salvos têm só DDD,
+// então acrescenta o 55 quando ainda não está lá.
+function waLink(numero, texto) {
+  const dig = String(numero || "").replace(/\D/g, "");
+  if (!dig) return "";
+  const intl = dig.startsWith("55") ? dig : "55" + dig;
+  return "https://wa.me/" + intl + (texto ? "?text=" + encodeURIComponent(texto) : "");
+}
 function mapsUrl(l) { return l.googleMapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([l.name, l.address, l.neighborhood, l.city].filter(Boolean).join(" ")); }
 function abrirDetalhe(id) {
   state.detalheId = id; state.nota = 0;
@@ -299,7 +307,7 @@ function abrirDetalhe(id) {
   document.getElementById("detalhe").classList.add("ativo");
   document.getElementById("detalhe").hidden = false;
   const m = media(id); const rs = reviewsByListing[id] || [];
-  const wa = l.whatsapp ? `https://wa.me/${l.whatsapp}?text=${encodeURIComponent("Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.")}` : "";
+  const wa = l.whatsapp ? waLink(l.whatsapp, "Olá, vim pela indicação da Rede Atípica RJ e gostaria de mais informações.") : "";
   document.getElementById("detalhe-conteudo").innerHTML = `
     <h2>${esc(l.name)}</h2>
     <p class="meta">${esc(CATEGORIAS[l.category] || l.category)} · ${esc(l.neighborhood || "")} · ${esc(l.city || "")}</p>
